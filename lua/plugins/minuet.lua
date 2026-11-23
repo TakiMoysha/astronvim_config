@@ -91,7 +91,8 @@ return {
               api_key = "TERM", -- placeholder, local server ignores it
               name = "lmstudio",
               end_point = "http://localhost:1234/v1/completions",
-              model = "qwen2.5-coder-7b-instruct",
+              -- model = "qwen2.5-coder-7b-instruct",
+              model = "mellum-4b-base",
               optional = { max_tokens = 128, top_p = 0.3 },
             },
           },
@@ -115,9 +116,9 @@ return {
     config = function(_, opts)
       require("minuet").setup(opts)
 
-      -- vim.api.nvim_create_user_command("MinuetEnable", function() set_enabled(true) end, { desc = "Enable minuet completions" })
-      -- vim.api.nvim_create_user_command("MinuetDisable", function() set_enabled(false) end, { desc = "Disable minuet completions" })
-      -- vim.api.nvim_create_user_command( "MinuetToggle", function() set_enabled(not vim.g.minuet_enabled) end, { desc = "Toggle minuet completions" })
+      vim.api.nvim_create_user_command("MinuetEnable", function() set_enabled(true) end, { desc = "Enable minuet completions" })
+      vim.api.nvim_create_user_command("MinuetDisable", function() set_enabled(false) end, { desc = "Disable minuet completions" })
+      vim.api.nvim_create_user_command( "MinuetToggle", function() set_enabled(not vim.g.minuet_enabled) end, { desc = "Toggle minuet completions" })
 
       -- vim.keymap.set("n", "<Leader>;", "<cmd>MinuetToggle<CR>", { desc = "Toggle AI completions" })
       -- vim.keymap.set("n", "<Leader>;b", "<cmd>Minuet blink toggle<CR>", { desc = "Toggle AI in blink menu" })

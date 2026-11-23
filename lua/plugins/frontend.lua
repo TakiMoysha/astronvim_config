@@ -171,11 +171,14 @@ return {
         opts.formatters_by_ft[ft] = { "oxfmt" }
       end
       opts.default_format_opts = vim.tbl_deep_extend("force", opts.default_format_opts or {}, {
-        lsp_format = "never",
+        -- "fallback", а не "never": oxfmt покрывает только перечисленные выше frontend-ft
+        -- (для них conform возьмёт внешний форматтер и в LSP не пойдёт), а rust/python и прочие
+        -- без conform-форматтера должны форматироваться штатным LSP (rust-analyzer/rustfmt, ruff).
+        lsp_format = "fallback",
         timeout_ms = 1500,
       })
       -- Автоформат на :w выключен. Форматируешь вручную:
-      -- <Leader>lf / :Format (через conform → oxfmt, LSP-формат отключен) или require("conform").format()
+      -- <Leader>lf / :Format (conform → oxfmt для frontend, LSP-форматтер для остальных)
       opts.format_on_save = false
     end,
   },
