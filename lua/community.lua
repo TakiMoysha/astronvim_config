@@ -10,6 +10,11 @@ return {
   { import = "astrocommunity.pack.lua" },
   { import = "astrocommunity.pack.json" },
   { import = "astrocommunity.pack.mdx" },
+  -- conform.nvim: регистрирует :Format и <Leader>lf (conform → LSP).
+  -- Без этого модуля conform остаётся ленивым (event=User AstroFile), :Format не создаётся,
+  -- а <Leader>lf висит на astrolsp → vim.lsp.buf.format(), где все frontend-форматтеры
+  -- отключены в plugins/frontend.lua → вызов молча ничего не делал.
+  { import = "astrocommunity.editing-support.conform-nvim" },
   { import = "astrocommunity.indent.snacks-indent-hlchunk" }, -- scope indent highlight
 
   { import = "astrocommunity.motion.nvim-surround" }, -- https://github.com/AstroNvim/astrocommunity/tree/main/lua/astrocommunity/motion/nvim-surround

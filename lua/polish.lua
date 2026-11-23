@@ -68,6 +68,7 @@ vim.keymap.set({ "i", "n", "v" }, "<c-s-v>", '"+p', { noremap = true, silent = t
 --   end,
 -- })
 -- => === != 
+-- vim.o.guifont = "Bitstream Vera Sans:h9" -- The font used in graphical neovim applications
 vim.o.guifont = "JetBrainsMono Nerd Font:h9" -- The font used in graphical neovim applications
 -- vim.o.guifont = "FiraCode Nerd Font Mono:h9" -- The font used in graphical neovim applications
 -- vim.o.guifont = "Iosevka Nerd Font Regular:h10" -- The font used in graphical neovim applications
