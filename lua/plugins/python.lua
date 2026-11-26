@@ -1,5 +1,8 @@
 -- if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
 
+-- autoselect venv (can't manual)
+
+---@type LazySpec
 return {
   {
     "AstroNvim/astrocore",
@@ -15,7 +18,12 @@ return {
     ---@type AstroLSPOpts
     opts = {
       ---@diagnostic disable: missing-fields
+      handlers = { basedpyright = false }, -- basedpyright -> pyrefly
       config = {
+        pyrefly = {},
+        ruff = {
+          on_attach = function(client) client.server_capabilities.hoverProvider = false end,
+        },
         basedpyright = {
           -- before_init = function(_, config)
           --   if not config.settings then config.settings = {} end
@@ -41,29 +49,27 @@ return {
                 },
               },
             },
-            -- ruff = {},
-          },
-
-          ruff = {
-            on_attach = function(client) client.server_capabilities.hoverProvider = false end,
           },
         },
       },
     },
+    ---@diagnostic enable: missing-fields
   },
 
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     optional = true,
     opts = function(_, opts)
-      opts.ensure_installed = require("astrocore").list_insert_unique(
-        opts.ensure_installed,
-        { "ruff", "basedpyright", "black", "isort", "debugpy" }
-      )
-      opts.ensure_installed = vim.tbl_filter(
-        function(v) return not vim.tbl_contains({ "black", "isort" }, v) end,
-        opts.ensure_installed
-      )
+      opts.ensure_installed =
+        require("astrocore").list_insert_unique(opts.ensure_installed, { "ruff", "debugpy", "uv", "pyrefly" })
+    end,
+  },
+  {
+    "jay-babu/mason-nvim-dap.nvim",
+    optional = true,
+    opts = function(_, opts)
+      opts.handlers = opts.handlers or {}
+      opts.handlers.python = function() end
     end,
   },
 
@@ -94,10 +100,9 @@ return {
   },
   {
     "stevearc/conform.nvim",
-    opts = {
-      formatters_by_ft = {
-        python = { "ruff_organize_imports", "ruff_format", "isort", "black" },
-      },
-    },
+    opts = function(_, opts)
+      opts.formatters_by_ft = opts.formatters_by_ft or {}
+      opts.formatters_by_ft.python = { "ruff_fix", "ruff_organize_imports", "ruff_format" }
+    end,
   },
 }

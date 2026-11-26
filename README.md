@@ -82,7 +82,7 @@ _Fonts_:
 
 - `CTRL-\_CTRL-N` - переключение в normal mode из terminal mode.
 
-### Plugins
+## Plugins
 
 **Plugin manager**: `lazy.nvim`.
 
@@ -110,17 +110,48 @@ _Fonts_:
 
 - `codesettings.nvim` - более детальная настройка, например подключать плагин `mrcjkb/rustaceanvim` только на тяжелый проектах.
 
-#### LSP
+### LSP & Configs
 
 - [?] `after/lsp/<lsp_name>.lua` - custom config for lsp, prefix `after` required due to override default config;
 
-#### Snippets
+- rustfmt (`.config/rustfmt/rustfmt.toml`), для проверки `rustfmt --pritn-config current .`
+```toml
+max_width = 120
+use_small_heuristics = "Max"
+comment_width = 120   # опционально: по умолчанию остаётся 80
+# max_width — только общая граница. При use_small_heuristics = "Default" (по умолчанию) rustfmt выводит из неё отдельные лимиты:
+max_width              = 120
+fn_call_width          = 72
+chain_width            = 72
+array_width            = 72
+struct_lit_width       = 22
+attr_fn_like_width     = 84
+comment_width          = 80
+```
+
+**mason** - можно подключить кастомный registry:
+```lua
+{
+  "mason-org/mason.nvim",
+  optional = true,
+  opts = function(_, opts)
+    opts.registries = opts.registries or {
+      "github:mason-org/mason-registry",
+    }
+    opts.registries = require("astrocore").list_insert_unique(opts.registries, {
+      "lua:mason-custom-registry",
+    })
+  end,
+}
+```
+
+### Snippets
 
 For snippets add file to `snippets` folder with language name. I use `mini.snippets` [astrocommunity.snippet.mini-snippets](lua/community.lua), whick disable the `luasnip`:
 
 - `global.json`: snippets for all files;
 - `from_lang()`: find by pattern `snippets/<lang>.json`;
-- `.vscode/<project>.code-snippets` - for specific project;
+- `.vscode/<project>.code-snippets` - for specific projec et;
 
 ## Make a backup of your current nvim and shared folder
 
