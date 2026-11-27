@@ -58,6 +58,7 @@ Required software:
 
 _Fonts_:
 
+- Hask
 - WDXLLubrifont SC
 - FiraCode Nerd Font
 - BlexMono Nerd Font
@@ -74,13 +75,18 @@ _Fonts_:
 - `:Notification` - show session notifications
 - `:TodoQuickFix` - show todo quickfix
 - `:ConformInfo` - show what used for buffer formatting.
+- `:checkhealth` (`lsp`) - doctor for config
 
 ## Learning
 
-- `:'<,'>s/<old>/<new>/g` - replace all `<old>` to `<new>` from selected lines.
-- `J` - join next line to current, also can be combined with count (`3J`).
+- `:'<,'>s/<old>/<new>/g` - replace all `<old>` to `<new>` from selected lines;
+- `J` - join next line to current, also can be combined with count (`3J`);
 
-- `CTRL-\_CTRL-N` - переключение в normal mode из terminal mode.
+- `CTRL-\_CTRL-N` - переключение в normal mode из terminal mode;
+
+- `gS`,`gd` - go to source, definition;
+
+- `x-mode` - visual/select mode;
 
 ## Plugins
 
@@ -110,23 +116,23 @@ _Fonts_:
 
 - `codesettings.nvim` - более детальная настройка, например подключать плагин `mrcjkb/rustaceanvim` только на тяжелый проектах.
 
+- `switch.vim` - для переключения парных конструкций (true <-> false, && <-> ||, and <-> or, etc.) (hotkey: `gs`).
+
 ### LSP & Configs
 
 - [?] `after/lsp/<lsp_name>.lua` - custom config for lsp, prefix `after` required due to override default config;
 
 - rustfmt (`.config/rustfmt/rustfmt.toml`), для проверки `rustfmt --pritn-config current .`
 ```toml
-max_width = 120
-use_small_heuristics = "Max"
-comment_width = 120   # опционально: по умолчанию остаётся 80
 # max_width — только общая граница. При use_small_heuristics = "Default" (по умолчанию) rustfmt выводит из неё отдельные лимиты:
 max_width              = 120
+use_small_heuristics   = "Max"
+comment_width          = 120   # опционально: по умолчанию 80
 fn_call_width          = 72
 chain_width            = 72
 array_width            = 72
 struct_lit_width       = 22
 attr_fn_like_width     = 84
-comment_width          = 80
 ```
 
 **mason** - можно подключить кастомный registry:
