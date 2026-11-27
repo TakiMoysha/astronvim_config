@@ -75,9 +75,9 @@ return {
 
   {
     "AndrewRadev/switch.vim",
-    keys = {
-      { "gs", mode = { "n", "x" } },
-    },
+    -- только normal-режим: visual-маппинга у плагина нет (в x-режиме gs грузил плагин
+    -- и молча уходил во встроенный gs = sleep, т.е. просто спал секунду).
+    keys = { "gs" },
   },
 
   --
@@ -101,30 +101,26 @@ return {
       }
 
       -- minuet-ai as a completion source (LLM provider configured above)
-      opts.sources = opts.sources or {}
-      opts.sources.providers = opts.sources.providers or {}
-      opts.sources.providers.minuet = {
-        name = "minuet",
-        module = "minuet.blink",
-        score_offset = 50,
-        async = true,
-        timeout_ms = 3000, -- must match minuet request_timeout * 1000
-      }
-      opts.sources.default = opts.sources.default or {}
-      if not vim.tbl_contains(opts.sources.default, "minuet") then table.insert(opts.sources.default, "minuet") end
+      -- opts.sources = opts.sources or {}
+      -- opts.sources.providers = opts.sources.providers or {}
+      -- opts.sources.providers.minuet = {
+      --   name = "minuet",
+      --   module = "minuet.blink",
+      --   score_offset = 50,
+      --   async = true,
+      --   timeout_ms = 3000, -- must match minuet request_timeout * 1000
+      -- }
+      -- opts.sources.default = opts.sources.default or {}
+      -- if not vim.tbl_contains(opts.sources.default, "minuet") then table.insert(opts.sources.default, "minuet") end
 
-      -- phantom-подобный inline preview
-      opts.completion.ghost_text = {
-        enabled = true,
-        show_with_selection = true,
-        show_without_selection = true,
-        show_with_menu = true,
-        show_without_menu = true,
-      }
+      -- inline preview переехал к supermaven (plugins/supermaven.lua).
+      -- blink ghost_text рисует свой virt_text от LSP-источников и накладывался бы
+      -- на подсказку supermaven → две конкурирующие тени на одной позиции.
+      opts.completion.ghost_text = { enabled = false }
       -- don't pop the menu on every keystroke; it stays available on <C-Space>
-      opts.completion.menu.auto_show = function(ctx) return ctx.mode == "cmdline" end
+      -- opts.completion.menu.auto_show = function(ctx) return ctx.mode == "cmdline" end
 
-      -- ghost text accept key is owned by minuet (<A-w>), menu accept stays <C-y>
+      -- ghost text accept key is owned by supermaven (<A-w>), menu accept stays <CR>
       opts.keymap = opts.keymap or {}
       opts.keymap["<A-w>"] = nil
 
@@ -240,4 +236,6 @@ return {
     version = "*",
     dependencies = { "nvim-treesitter/nvim-treesitter" },
   },
+
+  { "datsfilipe/vesper.nvim" },
 }

@@ -1,6 +1,8 @@
 -- if true then return {} end -- WARN: REMOVE THIS LINE TO ACTIVATE THIS FILE
 
--- single LSP mode: only vtsls (no volar)
+-- hybrid mode: vtsls (script) + vue_ls (template/css)
+-- NOTE: исторический комментарий "single LSP mode: only vtsls (no volar)" был неверен —
+-- см. config.vtsls.before_init ниже, там подключается @vue/typescript-plugin для .vue.
 
 ---@type LazySpec
 return {
@@ -49,6 +51,18 @@ return {
         "typescriptreact",
         "typescript.tsx",
       }, { "vue" })
+      ---@diagnostic disable: missing-fields
+      -- gs занят switch.vim (см. plugins/user.lua), поэтому goto source definition переезжает
+      -- на gS. Родной маппинг astrocommunity pack.typescript.s версия на gs перетираем в false,
+      -- иначе в .ts/.tsx/.js/.vue он буферным маппингом перекрывал switch.
+      opts.mappings = opts.mappings or {}
+      opts.mappings.n = opts.mappings.n or {}
+      opts.mappings.n.gS = {
+        function() require("vtsls").commands.goto_source_definition() end,
+        desc = "Goto Source Definition (vtsls)",
+        cond = function(client) return client.name == "vtsls" end,
+      }
+      opts.mappings.n.gs = false
       return astrocore.extend_tbl(opts, {
         -- отключаем форматеры кроме oxfmt
         formatting = {
@@ -63,7 +77,6 @@ return {
             "jsonls",
           },
         },
-        ---@diagnostic disable: missing-fields
         config = {
           -- hybrid mode: vue_ls отвечает за template/css, vtsls (с @vue/typescript-plugin) — за script.
           -- NOTE: on_init-форвардинг tsserver/request НЕ переопределяем: стоковый nvim-lspconfig/lsp/vue_ls.lua
@@ -146,6 +159,7 @@ return {
           },
         },
       })
+      ---@diagnostic enable: missing-fields
     end,
   },
   -- formatter: только oxfmt, без fallback на LSP (vtsls/vue_ls)
@@ -156,6 +170,13 @@ return {
     cmd = "ConformInfo",
     opts = function(_, opts)
       opts.formatters_by_ft = opts.formatters_by_ft or {}
+      -- NOTE: astrolsp.formatting.disabled действует только на vim.lsp.buf.format
+      -- (он выставляет свой filter для astrolsp). Conform форматирует через
+      -- conform.lsp_format.get_format_clients и про этот список не знает,
+      -- поэтому при падении/отсутствии oxfmt в .vue в форматирование шли
+      -- и vtsls, и vue_ls. Отсекаем LSP-клиентов именно в conform: filter —
+      -- единственная из опций filetype-уровня, которую conform пробрасывает в LSP-путь.
+      local no_lsp = function() return false end
       for _, ft in ipairs {
         "javascript",
         "javascriptreact",
@@ -164,11 +185,12 @@ return {
         "vue",
         "css",
         "scss",
+        "less",
         "html",
         "json",
         "jsonc",
       } do
-        opts.formatters_by_ft[ft] = { "oxfmt" }
+        opts.formatters_by_ft[ft] = { "oxfmt", filter = no_lsp }
       end
       opts.default_format_opts = vim.tbl_deep_extend("force", opts.default_format_opts or {}, {
         -- "fallback", а не "never": oxfmt покрывает только перечисленные выше frontend-ft
@@ -177,9 +199,15 @@ return {
         lsp_format = "fallback",
         timeout_ms = 1500,
       })
-      -- Автоформат на :w выключен. Форматируешь вручную:
-      -- <Leader>lf / :Format (conform → oxfmt для frontend, LSP-форматтер для остальных)
-      opts.format_on_save = false
+      -- Автоформат на :w для frontend выключен (для остальных форматтеров на :w тоже ничего
+      -- не настроено — conform-пак из community ставит свою функцию, которая читает
+      -- vim.b.autoformat/vim.g.autoformat). Здесь оставляем именно функцию, а не `false`:
+      -- с `false` маппинги <Leader>uf / <Leader>uF остаются, но переключают флаг, который
+      -- больше никто не читает ("Buffer autoformatting on" и ничего не происходит).
+      -- Форматируешь вручную: <Leader>lf / :Format (conform → oxfmt для frontend, LSP для прочих).
+      opts.format_on_save = function(bufnr)
+        if vim.F.if_nil(vim.b[bufnr].autoformat, vim.g.autoformat, false) then return { lsp_format = "fallback" } end
+      end
     end,
   },
   -- -- testing: TODO: find out how use

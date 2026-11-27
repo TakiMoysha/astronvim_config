@@ -64,6 +64,7 @@ return {
         require("astrocore").list_insert_unique(opts.ensure_installed, { "ruff", "debugpy", "uv", "pyrefly" })
     end,
   },
+  -- WARN: debuggin in progress
   {
     "jay-babu/mason-nvim-dap.nvim",
     optional = true,
