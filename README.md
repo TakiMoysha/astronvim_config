@@ -59,6 +59,7 @@ Required software:
 _Fonts_:
 
 - Hask
+- Maple Mono
 - WDXLLubrifont SC
 - FiraCode Nerd Font
 - BlexMono Nerd Font
@@ -66,6 +67,8 @@ _Fonts_:
 - Terminess Nerd Font
 - Iosevka Nerd Font
 - JetBrains Nerd Font
+- Victor Mono
+- Sarasa Gothic
 
 > venv-selector don't find default poetry venvs (~/.cache/pypoetry/virtualenvs). So, i set `poetry config virtualenvs.in-project true`
 
